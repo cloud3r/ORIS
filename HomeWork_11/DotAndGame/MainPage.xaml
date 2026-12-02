@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="DotAndGame.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Подключение">
+
+    <VerticalStackLayout Padding="30"
+                         Spacing="20"
+                         VerticalOptions="Center">
+
+        <Label Text="DotAndGame"
+               FontSize="32"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <Label Text="Введите имя для подключения к чату"
+               FontSize="16"
+               HorizontalOptions="Center" />
+
+        <Entry x:Name="NameEntry"
+               Placeholder="Ваше имя" />
+
+        <Button x:Name="ConnectButton"
+                Text="Подключиться"
+                Clicked="OnConnectClicked" />
+
+        <Label x:Name="StatusLabel"
+               HorizontalOptions="Center"
+               TextColor="Red" />
+
+    </VerticalStackLayout>
+
+</ContentPage>
