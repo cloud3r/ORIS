@@ -7,6 +7,7 @@ using CardSite.Repositories;
 using MiniTemplateEngine;
 using CardSite.Services.Interfaces;
 using MiniTemplateEngine.Interfaces;
+using CardSite.Configuration;
 
 namespace CardSite.Server;
 
@@ -22,12 +23,17 @@ public class WebServer
     private readonly IAuthService _authService;
     private readonly ISessionService _sessionService = new SessionService();
     private readonly AuthController _authController;
+    private readonly ServerSettings _serverSettings;
 
     public WebServer()
     {
+        var configuration = ConfigurationManager.GetInstance();
+        _serverSettings = configuration.Server;
+        
         _wwwrootPath = FindWwwroot();
 
-        _listener.Prefixes.Add("http://+:8080/");
+        _listener.Prefixes.Add(
+            $"http://{_serverSettings.Host}:{_serverSettings.Port}/");
 
         string connectionString =
             Environment.GetEnvironmentVariable("CARDSITE_CONNECTION_STRING")
@@ -130,9 +136,8 @@ public class WebServer
         
         _listener.Start();
 
-        Console.WriteLine("CardSite server started at http://localhost:8080/");
-        Console.WriteLine($"Static files: {_wwwrootPath}");
-        Console.WriteLine("Press Ctrl+C to stop.");
+        Console.WriteLine(
+            $"CardSite server started at http://localhost:{_serverSettings.Port}/");
 
         while (_listener.IsListening)
         {
