@@ -2362,3 +2362,97 @@ button {
         font-size: 30px;
     }
 }
+
+
+
+/* =========================================================
+   HEADER FIX: кнопка Download не выходит за белую «пилюлю»
+   Блок стоит в конце файла, чтобы перебить прежние правила.
+   Причина бага: .header-navigation (flex: 0 1 auto) сжималась,
+   а .main-nav внутри неё не могла сжаться и торчала наружу.
+   ========================================================= */
+
+/* 1. Всё внутри пилюли умеет ужиматься, а не вылезает наружу */
+.header-navigation { min-width: 0; }
+
+.main-nav {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.main-nav > a { flex: 0 0 auto; }               /* пункты меню не сжимаем */
+
+.main-nav > a.download {                         /* а кнопку – можно */
+    flex: 0 1 auto;
+    min-width: 110px;
+}
+
+.digitalLogo {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.header-actions { flex: 0 0 auto; }
+
+/* 2. Компактный режим (в т.ч. перебивает font-size: 13px выше по файлу) */
+@media (max-width: 1440px) {
+    .site-header { gap: 12px; margin: 15px 12px 0; }
+    .header-navigation { gap: 8px; padding: 0 10px 0 6px; }
+    .main-nav > a { padding: 0 7px; font-size: 12px; }
+    .main-nav > a[aria-current="page"]::after { left: 7px; right: 7px; }
+    .main-nav .download { margin-left: 4px; }
+    .digitalLogo { height: 26px; }
+    .header-actions { gap: 8px; }
+}
+
+@media (max-width: 1330px) {
+    .main-nav > a { padding: 0 6px; }
+    .main-nav > a[aria-current="page"]::after { left: 6px; right: 6px; }
+    .digitalLogo { height: 24px; }
+    .site-header .social {
+        width: 29px;
+        height: 29px;
+        flex-basis: 29px;
+    }
+}
+
+/* 3. Совсем тесно – кнопку прячем из пилюли (она останется в мобильном меню) */
+@media (max-width: 1200px) {
+    .main-nav .download { display: none; }
+}
+
+/* 4. Бургер-меню включается раньше (было 700px), иначе пункты не помещаются */
+@media (max-width: 1040px) {
+    .header-navigation {
+        height: auto;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        padding: 5px 12px 5px 8px;
+    }
+
+    .main-nav {
+        display: none;
+        flex-basis: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        height: auto;
+        padding: 10px 0;
+    }
+
+    .main-nav.open { display: flex; }
+
+    .main-nav > a { font-size: 13px; padding: 0 10px; }
+
+    .main-nav.open .download {
+        display: flex;
+        margin: 5px;
+        min-width: 0;
+    }
+
+    .mobile-menu { display: grid; flex: 0 0 auto; }
+}
+
+/* 5. Соцсети на телефоне: .site-header .social выше по файлу перебивал display:none */
+@media (max-width: 700px) {
+    .site-header .header-actions .social { display: none; }
+}
