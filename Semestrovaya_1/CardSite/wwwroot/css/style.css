@@ -2177,7 +2177,6 @@ button {
 
 
 
-/* ---- filter panel polish ---- */
 .select-wrap select {
     font-size: 12px;
     font-weight: 800;
@@ -2203,7 +2202,6 @@ button {
 }
 
 
-/* ---- icons: crisp SVG masks instead of font glyphs ---- */
 :root {
     --ico-search: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='10'%20cy='10'%20r='6.2'%20fill='none'%20stroke='black'%20stroke-width='2.8'/%3E%3Cpath%20d='M14.8%2014.8L21%2021'%20stroke='black'%20stroke-width='3'%20stroke-linecap='round'/%3E%3C/svg%3E");
     --ico-chevron: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M5%209l7%207%207-7'%20fill='none'%20stroke='black'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -2293,7 +2291,6 @@ button {
     transform: translateY(-50%);
 }
 
-/* advanced toggle: + / - drawn from two perfectly centred bars */
 .advanced-toggle span::before,
 .advanced-toggle span::after {
     inset: 0;
@@ -2302,7 +2299,6 @@ button {
     margin: auto;
 }
 
-/* ---- page title and breadcrumbs ---- */
 .page-heading h1 {
     gap: 12px;
 
@@ -2363,16 +2359,6 @@ button {
     }
 }
 
-
-
-/* =========================================================
-   HEADER FIX: кнопка Download не выходит за белую «пилюлю»
-   Блок стоит в конце файла, чтобы перебить прежние правила.
-   Причина бага: .header-navigation (flex: 0 1 auto) сжималась,
-   а .main-nav внутри неё не могла сжаться и торчала наружу.
-   ========================================================= */
-
-/* 1. Всё внутри пилюли умеет ужиматься, а не вылезает наружу */
 .header-navigation { min-width: 0; }
 
 .main-nav {
@@ -2380,9 +2366,9 @@ button {
     min-width: 0;
 }
 
-.main-nav > a { flex: 0 0 auto; }               /* пункты меню не сжимаем */
+.main-nav > a { flex: 0 0 auto; }
 
-.main-nav > a.download {                         /* а кнопку – можно */
+.main-nav > a.download {
     flex: 0 1 auto;
     min-width: 110px;
 }
@@ -2394,7 +2380,6 @@ button {
 
 .header-actions { flex: 0 0 auto; }
 
-/* 2. Компактный режим (в т.ч. перебивает font-size: 13px выше по файлу) */
 @media (max-width: 1440px) {
     .site-header { gap: 12px; margin: 15px 12px 0; }
     .header-navigation { gap: 8px; padding: 0 10px 0 6px; }
@@ -2416,12 +2401,10 @@ button {
     }
 }
 
-/* 3. Совсем тесно – кнопку прячем из пилюли (она останется в мобильном меню) */
 @media (max-width: 1200px) {
     .main-nav .download { display: none; }
 }
 
-/* 4. Бургер-меню включается раньше (было 700px), иначе пункты не помещаются */
 @media (max-width: 1040px) {
     .header-navigation {
         height: auto;
@@ -2452,7 +2435,6 @@ button {
     .mobile-menu { display: grid; flex: 0 0 auto; }
 }
 
-/* 5. Соцсети на телефоне: .site-header .social выше по файлу перебивал display:none */
 @media (max-width: 700px) {
     .site-header .header-actions .social { display: none; }
 }
