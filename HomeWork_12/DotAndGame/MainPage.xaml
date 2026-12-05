@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="DotAndGame.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:DotAndGame.Models"
+    Title="DotAndGame">
+
+    <Grid>
+
+        <!-- Экран подключения -->
+        <VerticalStackLayout x:Name="ConnectPanel"
+                             Padding="30"
+                             Spacing="20"
+                             VerticalOptions="Center">
+
+            <Label Text="DotAndGame"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Введите имя для подключения к игре"
+                   FontSize="16"
+                   HorizontalOptions="Center" />
+
+            <Entry x:Name="NameEntry"
+                   Placeholder="Ваше имя"
+                   MaxLength="24"
+                   Completed="OnConnectClicked" />
+
+            <Button x:Name="ConnectButton"
+                    Text="Подключиться"
+                    Clicked="OnConnectClicked" />
+
+            <Label x:Name="StatusLabel"
+                   HorizontalOptions="Center"
+                   TextColor="Red" />
+
+        </VerticalStackLayout>
+
+        <!-- Игровой интерфейс: 2/3 — поле, 1/3 — список игроков -->
+        <Grid x:Name="GamePanel"
+              IsVisible="False"
+              Padding="10"
+              ColumnDefinitions="2*,*"
+              ColumnSpacing="10">
+
+            <!-- Игровое поле -->
+            <GraphicsView
+                x:Name="GameGraphicsView"
+                Grid.Column="0"
+                BackgroundColor="White"
+                StartInteraction="GameGraphicsView_StartInteraction" />
+
+            <!-- Список игроков -->
+            <Grid Grid.Column="1"
+                  RowDefinitions="Auto,*,Auto"
+                  RowSpacing="10">
+
+                <Label Grid.Row="0"
+                       Text="Игроки"
+                       FontSize="20"
+                       FontAttributes="Bold" />
+
+                <CollectionView x:Name="PlayersCollectionView"
+                                Grid.Row="1"
+                                SelectionMode="None">
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:PlayerItem">
+                            <HorizontalStackLayout Spacing="8"
+                                                   Padding="5">
+
+                                <BoxView Color="{Binding Color}"
+                                         WidthRequest="16"
+                                         HeightRequest="16"
+                                         CornerRadius="8"
+                                         VerticalOptions="Center" />
+
+                                <Label Text="{Binding DisplayName}"
+                                       FontSize="16"
+                                       VerticalOptions="Center" />
+
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                </CollectionView>
+
+                <Button Grid.Row="2"
+                        Text="Отключиться"
+                        BackgroundColor="IndianRed"
+                        TextColor="White"
+                        Clicked="OnDisconnectClicked" />
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

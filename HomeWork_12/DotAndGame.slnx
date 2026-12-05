@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="DotAndGame.Client.Console/DotAndGame.Client.Console.csproj" />
+  <Project Path="DotAndGame.Server.UnitTests/DotAndGame.Server.UnitTests.csproj" />
+  <Project Path="DotAndGame.Server/DotAndGame.Server.csproj" />
+  <Project Path="DotAndGame.Shared/DotAndGame.Shared.csproj" />
+  <Project Path="DotAndGame/DotAndGame.csproj" />
+</Solution>
