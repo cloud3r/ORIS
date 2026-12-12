@@ -536,3 +536,401 @@
         animation: none;
     }
 }
+
+
+/* =====================================================================
+   Card modal v2: layout like the original site.
+   Card image on the left, info panels on the right, round arrows to
+   flip through the cards and a square close button in the corner.
+   All rules are scoped to .card-modal, so Details.html is not affected.
+   ===================================================================== */
+.card-modal {
+    --modal-w: min(1125px, calc(100vw - 230px));
+    --panel: linear-gradient(135deg, #1b2655, #3c1b5a);
+    align-items: center;
+    padding: 30px;
+    overflow: hidden;
+    background: rgba(232, 236, 244, .66);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.card-modal .card-modal-content {
+    --accent: #1d8190;
+    width: var(--modal-w);
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+    padding: 32px 30px 30px;
+    border: 2px solid #1d8190;
+    border-radius: 26px;
+    background:
+        radial-gradient(circle at 15% 8%, rgba(0, 200, 233, .10), transparent 38%),
+        radial-gradient(circle at 92% 85%, rgba(179, 34, 255, .16), transparent 42%),
+        linear-gradient(135deg, #0f1a20, #1a1230);
+    box-shadow:
+        0 0 0 4px rgba(15, 180, 207, .18),
+        0 24px 70px rgba(0, 0, 0, .4);
+}
+
+.card-modal .card-detail,
+.card-modal .card-details {
+    grid-template-columns: minmax(230px, 355px) minmax(0, 1fr);
+    gap: 26px;
+}
+
+.card-modal .card-detail__img img {
+    max-width: 355px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .55);
+}
+
+/* ---- header: number, rarity badge, name ---- */
+.card-modal .card-head {
+    margin: 0 0 2px;
+    gap: 10px;
+}
+
+.card-modal .card-head__number {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #fff;
+    background: none;
+    font: 600 15px/1.2 'Noto Sans', sans-serif;
+    letter-spacing: 0;
+}
+
+.card-modal .badge {
+    min-height: 0;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 3px;
+    color: #15121a;
+    background: #e7e8ee;
+    font: 800 10px/1.4 'Noto Sans', sans-serif;
+    letter-spacing: .03em;
+}
+
+.card-modal .card-head__name {
+    margin: 2px 0 14px;
+    font: 800 clamp(30px, 3.4vw, 44px)/1.1 'Noto Sans', sans-serif;
+    letter-spacing: -.5px;
+}
+
+/* ---- six characteristics ---- */
+.card-modal .stats {
+    gap: 10px;
+    margin: 0 0 10px;
+}
+
+.card-modal .stat {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 10px 11px;
+    border-left: 0;
+    border-radius: 7px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+
+.card-modal .stat__label {
+    color: #fff;
+    text-align: center;
+    font: 800 12px/1.2 'Noto Sans', sans-serif;
+}
+
+.card-modal .stat__value {
+    justify-content: center;
+    min-height: 46px;
+    gap: 0;
+    padding: 6px 4px;
+    border-radius: 4px;
+    color: #15121a;
+    background: #fff;
+    text-align: center;
+    font: 800 16px/1.2 'Noto Sans', sans-serif;
+}
+
+/* ---- text panels: label on the dark panel, value in a white box ---- */
+.card-modal .info-panel {
+    margin-top: 10px;
+    padding: 10px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+
+.card-modal .info-panel__title {
+    margin: 2px 0 8px 1px;
+    color: #fff;
+    font: 800 12px/1.2 'Noto Sans', sans-serif;
+    letter-spacing: 0;
+}
+
+.card-modal .info-panel__value {
+    padding: 14px 17px;
+    border-radius: 4px;
+    color: #15121a;
+    background: #fff;
+    font: 700 15px/1.6 'Noto Sans', sans-serif;
+}
+
+.card-modal .info-panel__value--products {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px 10px 17px;
+}
+
+.card-modal .product-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+}
+
+.card-modal .product-row__name {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.card-modal .product-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.card-modal .btn-pill {
+    margin-top: 0;
+    padding: 9px 26px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #03334a, #4b1d72);
+    box-shadow: inset 0 0 0 1px rgba(53, 208, 240, .35);
+    font: 800 12px/1 'Noto Sans', sans-serif;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+/* ---- close button: square, purple, top right corner of the screen ---- */
+.card-modal .card-modal-close {
+    position: absolute;
+    top: 38px;
+    right: 40px;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    border: 2px solid rgba(255, 255, 255, .55);
+    border-radius: 11px;
+    background: linear-gradient(135deg, #5b3df0, #a91ef0);
+    box-shadow: 0 6px 18px rgba(106, 61, 240, .55);
+    font-size: 0;
+    line-height: 0;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+.card-modal .card-modal-close::before,
+.card-modal .card-modal-close::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 3px;
+    margin: auto;
+    border-radius: 2px;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+.card-modal .card-modal-close::after {
+    transform: rotate(-45deg);
+}
+
+.card-modal .card-modal-close:hover {
+    background: linear-gradient(135deg, #6a4cff, #b72dfa);
+    filter: brightness(1.1);
+    transform: scale(1.07);
+}
+
+/* ---- round arrows: previous / next card ---- */
+.card-modal .card-modal-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    width: 46px;
+    height: 46px;
+    margin-top: -23px;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    background:
+        linear-gradient(#120d2b, #120d2b) padding-box,
+        linear-gradient(135deg, #17d9ff, #b322ff) border-box;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease;
+}
+
+.card-modal .card-modal-nav--prev {
+    --mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M12%205l-7%207%207%207M19%205l-7%207%207%207'%20fill='none'%20stroke='black'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+    left: max(8px, calc(50% - var(--modal-w) / 2 - 70px));
+}
+
+.card-modal .card-modal-nav--next {
+    --mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M5%205l7%207-7%207M12%205l7%207-7%207'%20fill='none'%20stroke='black'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+    left: min(calc(100% - 54px), calc(50% + var(--modal-w) / 2 + 24px));
+}
+
+.card-modal .card-modal-nav::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background: linear-gradient(135deg, #3fd0ff, #8a4bff);
+    -webkit-mask: var(--mask) center / contain no-repeat;
+    mask: var(--mask) center / contain no-repeat;
+}
+
+.card-modal .card-modal-nav:hover:not(:disabled) {
+    transform: scale(1.1);
+}
+
+.card-modal .card-modal-nav:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+.card-modal .card-modal-close:focus-visible,
+.card-modal .card-modal-nav:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ---- smaller screens ---- */
+@media (max-width: 1100px) {
+    .card-modal {
+        --modal-w: min(1000px, calc(100vw - 190px));
+    }
+
+    .card-modal .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card-modal .card-modal-nav--prev {
+        left: max(8px, calc(50% - var(--modal-w) / 2 - 62px));
+    }
+
+    .card-modal .card-modal-nav--next {
+        left: min(calc(100% - 54px), calc(50% + var(--modal-w) / 2 + 16px));
+    }
+}
+
+@media (max-width: 900px) {
+    .card-modal {
+        --modal-w: calc(100vw - 24px);
+        align-items: center;
+        padding: 58px 12px 76px;
+    }
+
+    .card-modal .card-modal-content {
+        max-height: calc(100vh - 140px);
+        max-height: calc(100dvh - 140px);
+        padding: 22px 16px 20px;
+        border-radius: 20px;
+    }
+
+    .card-modal .card-detail,
+    .card-modal .card-details {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .card-modal .card-detail__img {
+        position: static;
+    }
+
+    .card-modal .card-detail__img img {
+        max-width: 300px;
+    }
+
+    .card-modal .card-modal-close {
+        top: 10px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .card-modal .card-modal-nav {
+        top: auto;
+        bottom: 14px;
+        margin-top: 0;
+    }
+
+    .card-modal .card-modal-nav--prev {
+        left: calc(50% - 58px);
+    }
+
+    .card-modal .card-modal-nav--next {
+        left: calc(50% + 12px);
+    }
+}
+
+@media (max-width: 480px) {
+    .card-modal .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .card-modal .stat__value {
+        font-size: 14px;
+    }
+
+    .card-modal .card-head__name {
+        font-size: 28px;
+    }
+
+    .card-modal .info-panel__value {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+
+    .card-modal .btn-pill {
+        padding: 9px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-modal .card-modal-close,
+    .card-modal .card-modal-nav {
+        transition: none;
+    }
+}
+
+/* ---- readable text inside the white boxes ----
+   Older markup puts light-coloured elements (special-trait chips,
+   product names) into the white value boxes: force dark text there. */
+.card-modal .info-panel__value .trait {
+    color: #15121a;
+    border-color: rgba(60, 27, 90, .28);
+    background: #ece8f7;
+    font-weight: 700;
+}
+
+.card-modal .info-panel__value .product-item__name,
+.card-modal .info-panel__value a:not(.btn-pill) {
+    color: #15121a;
+}
+
+.card-modal .stat__value--red {
+    color: #e0102f;
+}
+
+/* ---- no empty line at the top of the white boxes ----
+   The old rule used white-space: pre-line, so a line break in the markup
+   before the text (template formatting) showed up as a blank line.
+   Line breaks of the skills text are real <br> tags now. */
+.card-modal .info-panel__value {
+    white-space: normal;
+}

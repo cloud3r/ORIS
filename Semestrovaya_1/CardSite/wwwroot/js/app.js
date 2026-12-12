@@ -237,7 +237,9 @@
   }
 
   const grid = $("#cardGrid");
+  let reloadCards = null;   // set below; lets the popstate handler reload the list
   if (grid) {
+    reloadCards = loadCards;
     if (!$(".card-tile", grid)) {
       grid.insertAdjacentHTML("afterend",
           `<div class="empty-state"><p>No cards match these filters. Try a different keyword or remove a filter.</p></div>`);
@@ -487,9 +489,11 @@
   const CARD_RE = /^\/cards\/(\d+)\/?$/;
   const baseTitle = document.title;
   const ACCENTS = { red: "#e92844", blue: "#248de0", green: "#1da66b", yellow: "#ffdb33", black: "#a58bff" };
+  // darker variants of the accents: readable as text on a white box
+  const INK = { red: "#e0102f", blue: "#1767c2", green: "#138a56", yellow: "#b78900", black: "#4a2fa8" };
   const colorKey = c => Object.keys(ACCENTS).find(k => String(c || "").toLowerCase().includes(k)) || "";
 
-  let modal = null, lastFocus = null, controller = null;
+  let modal = null, lastFocus = null, controller = null, currentId = null;
 
   function ensureModal() {
     if (modal) return modal;
@@ -504,18 +508,58 @@
 
     modal.addEventListener("click", e => {
       if (e.target === modal || e.target.closest(".card-modal-close")) return closeCardDetails();
+      const nav = e.target.closest("[data-nav]");
+      if (nav) {
+        if (!nav.disabled) goToNeighbor(Number(nav.dataset.nav));
+        return;
+      }
       const retry = e.target.closest("[data-retry]");
       if (retry) openCardDetails(retry.dataset.retry, false);
     });
+
+    // swipe left / right on touch screens
+    let touchX = null;
+    modal.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+    modal.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 70) goToNeighbor(dx > 0 ? -1 : 1);
+    }, { passive: true });
     return modal;
+  }
+
+  // Ids of the cards currently shown in the grid, in the order of the page.
+  const cardIds = () => grid
+    ? $$(".card-tile", grid).map(t => t.getAttribute("href")?.match(CARD_RE)?.[1]).filter(Boolean)
+    : [];
+
+  function neighbors() {
+    const ids = cardIds();
+    const index = ids.indexOf(String(currentId));
+    return { ids, index, hasPrev: index > 0, hasNext: index >= 0 && index < ids.length - 1 };
+  }
+
+  function goToNeighbor(step) {
+    const { ids, index } = neighbors();
+    const target = ids[index + step];
+    if (index < 0 || target === undefined) return;
+    // replace (not push), so one "close" still returns to the list
+    history.replaceState({ cardModal: true }, "", `/cards/${target}${location.search}`);
+    openCardDetails(target, false);
   }
 
   function show(inner, accent = "") {
     const m = ensureModal();
     const wasOpen = m.classList.contains("is-open");
+    const keepNav = m.contains(document.activeElement) ? document.activeElement.dataset?.nav : null;
+    const { hasPrev, hasNext } = neighbors();
+
     m.innerHTML = `
+      <button class="card-modal-close" type="button" aria-label="Close"></button>
+      <button class="card-modal-nav card-modal-nav--prev" type="button" data-nav="-1" aria-label="Previous card"${hasPrev ? "" : " disabled"}></button>
+      <button class="card-modal-nav card-modal-nav--next" type="button" data-nav="1" aria-label="Next card"${hasNext ? "" : " disabled"}></button>
       <div class="card-modal-content"${accent ? ` style="--accent:${accent}"` : ""}>
-        <button class="card-modal-close" type="button" aria-label="Close">&times;</button>
         ${inner}
       </div>`;
     if (!wasOpen) {
@@ -525,12 +569,15 @@
       void m.offsetWidth;
       m.classList.add("is-open");
     }
-    $(".card-modal-close", m).focus({ preventScroll: true });
+    // after flipping keep the focus on the same arrow
+    const target = (keepNav && $(`[data-nav="${keepNav}"]:not([disabled])`, m)) || $(".card-modal-close", m);
+    target.focus({ preventScroll: true });
   }
 
   function hide() {
     controller?.abort();
     document.title = baseTitle;
+    currentId = null;
     if (!modal || !modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     modal.inert = true;
@@ -552,6 +599,7 @@
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
+    currentId = String(id);
 
     if (push) history.pushState({ cardModal: true }, "", `/cards/${id}${location.search}`);
     show(loadingHtml);
@@ -574,111 +622,75 @@
 
   function renderCard(card) {
     const key = colorKey(card.color);
+    const ink = INK[key] ? ` style="color:${INK[key]}"` : "";
+    const plain = v => (v == null || v === "") ? "-" : esc(v);
 
     const stats = [
-      ["Card type", esc(card.cardType || "—")],
-      ["Color", `${key ? `<i class="color ${key}"></i> ` : ""}${esc(card.color || "—")}`],
-      ["Cost", num(card.cost)],
-      ["Specified cost", esc(card.specifiedCost || "—")],
-      ["Power", num(card.power)],
-      ["Combo power", num(card.comboPower)]
-    ].map(([label, value]) => `
-        <div class="stat">
-            <div class="stat__label">${label}</div>
-            <div class="stat__value">${value}</div>
-        </div>
-    `).join("");
+      ["Card type", plain(card.cardType), ""],
+      ["Color", plain(card.color), ink],
+      ["Cost", plain(card.cost), ""],
+      ["Specified cost", plain(card.specifiedCost), ink],
+      ["Power", plain(card.power), ""],
+      ["Combo power", plain(card.comboPower), ""]
+    ].map(([label, value, style]) => `
+      <div class="stat">
+        <div class="stat__label">${label}</div>
+        <div class="stat__value"${style}>${value}</div>
+      </div>`).join("");
 
-    const traits = card.specialTraits?.length
-        ? card.specialTraits
-            .map(t => `<span class="trait">${esc(t)}</span>`)
-            .join("")
-        : "—";
+    const panel = (title, html) => `
+      <section class="info-panel">
+        <h3 class="info-panel__title">${title}</h3>
+        <div class="info-panel__value">${html}</div>
+      </section>`;
 
-    const products = card.products?.length
-        ? card.products.map(p => {
-          const img = safeUrl(p.imageUrl);
-          const url = safeUrl(p.productUrl);
+    const traits = card.specialTraits?.length ? esc(card.specialTraits.join("/")) : "-";
+    const skills = card.skills ? esc(card.skills).replace(/\r?\n/g, "<br>") : "-";
+    const setName = card.set ? `${card.set}${card.setCode ? ` [${card.setCode}]` : ""}` : "";
 
-          return `
-                <div class="product-item">
-                    ${img
-              ? `<img class="product-item__image" src="${img}" alt="${esc(p.name)}" loading="lazy">`
-              : ""
-          }
+    // "Products": real products if there are any, otherwise the set the card comes from
+    const items = card.products?.length
+      ? card.products.map(p => ({ name: p.name, url: safeUrl(p.productUrl) }))
+      : (setName ? [{ name: setName, url: "" }] : []);
+    const cardsUrl = card.setId != null ? `/cards?product=${encodeURIComponent(card.setId)}` : "";
 
-                    <span class="product-item__name">${esc(p.name)}</span>
-
-                    ${url
-              ? `<a class="btn-pill" href="${url}" target="_blank" rel="noopener noreferrer">View product</a>`
-              : ""
-          }
-                </div>
-            `;
-        }).join("")
-        : "—";
+    const products = items.length
+      ? items.map(p => `
+        <div class="product-row">
+          <span class="product-row__name">${esc(p.name)}</span>
+          <span class="product-row__actions">
+            ${cardsUrl ? `<a class="btn-pill" href="${cardsUrl}">Cards</a>` : ""}
+            ${p.url ? `<a class="btn-pill" href="${p.url}" target="_blank" rel="noopener noreferrer">Details</a>` : ""}
+          </span>
+        </div>`).join("")
+      : "-";
 
     show(`
-        <div class="card-detail">
-
-            <div class="card-detail__img">
-                <img
-                    src="${safeUrl(card.imageUrl)}"
-                    alt="${esc(card.name)}"
-                >
-            </div>
-
-            <div class="card-detail__info">
-
-                <div class="card-head">
-                    <span class="card-head__number">
-                        ${esc(card.cardNumber)}
-                    </span>
-
-                    <span class="badge">
-                        ${esc(card.rarity || "—")}
-                    </span>
-                </div>
-
-                <h2 class="card-head__name">
-                    ${esc(card.name)}
-                </h2>
-
-                <div class="stats">
-                    ${stats}
-                </div>
-
-                <section class="info-panel">
-                    <h3 class="info-panel__title">Special Traits</h3>
-                    <div class="info-panel__value">
-                        ${traits}
-                    </div>
-                </section>
-
-                <section class="info-panel">
-                    <h3 class="info-panel__title">Skills</h3>
-                    <div class="info-panel__value">
-                        ${esc(card.skills || "—")}
-                    </div>
-                </section>
-
-                <section class="info-panel">
-                    <h3 class="info-panel__title">Where to get it</h3>
-                    <div class="info-panel__value">
-                        ${esc(card.set || "—")}${card.setCode ? ` [${esc(card.setCode)}]` : ""}
-                    </div>
-                </section>
-
-                <section class="info-panel">
-                    <h3 class="info-panel__title">Products</h3>
-                    <div class="info-panel__value info-panel__value--row">
-                        ${products}
-                    </div>
-                </section>
-
-            </div>
+      <div class="card-detail">
+        <div class="card-detail__img">
+          <img src="${safeUrl(card.imageUrl)}" alt="${esc(card.name)}">
         </div>
-    `, ACCENTS[key] || "");
+
+        <div class="card-detail__info">
+          <div class="card-head">
+            <span class="card-head__number">${esc(card.cardNumber)}</span>
+            ${card.rarity ? `<span class="badge">${esc(card.rarity)}</span>` : ""}
+          </div>
+
+          <h2 class="card-head__name">${esc(card.name)}</h2>
+
+          <div class="stats">${stats}</div>
+
+          ${panel("Special Traits", traits)}
+          ${panel("Skills", skills)}
+          ${panel("Where to get it", setName ? esc(setName) : "-")}
+
+          <section class="info-panel">
+            <h3 class="info-panel__title">Products</h3>
+            <div class="info-panel__value info-panel__value--products">${products}</div>
+          </section>
+        </div>
+      </div>`, ACCENTS[key] || "");
 
     document.title = `${card.name} | ${baseTitle}`;
   }
@@ -700,10 +712,13 @@
       return;
     }
 
+    // closing the modal must not reload the list, only real history steps do
+    const wasOpen = modal?.classList.contains("is-open");
+
     hide();
 
-    if (location.pathname === "/cards" || location.pathname === "/") {
-      loadCards(new URLSearchParams(location.search), false);
+    if (!wasOpen && (location.pathname === "/cards" || location.pathname === "/")) {
+      reloadCards?.(new URLSearchParams(location.search), false);
     }
   });
 
@@ -719,6 +734,10 @@
   document.addEventListener("keydown", e => {
     if (!modal?.classList.contains("is-open")) return;
     if (e.key === "Escape") return closeCardDetails();
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      return goToNeighbor(e.key === "ArrowLeft" ? -1 : 1);
+    }
     if (e.key !== "Tab") return;
     const items = $$('a[href], button:not([disabled])', modal);
     if (!items.length) return;

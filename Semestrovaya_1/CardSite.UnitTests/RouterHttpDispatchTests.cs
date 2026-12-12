@@ -32,8 +32,7 @@ public class RouterHttpDispatchTests
 
         context.Response.Close();
     }
-
-    // Mirrors the lookup in WebServer: upper-case method + absolute path.
+    
     private Task DispatchAsync(HttpListenerContext context)
     {
         string method = context.Request.HttpMethod.ToUpperInvariant();

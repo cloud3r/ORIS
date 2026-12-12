@@ -132,8 +132,7 @@ public class SessionServiceTests
         SetExpiresAt(GetStoredSession(token), DateTime.UtcNow.AddMinutes(-1));
 
         _sessions.GetUsername(token);
-
-        // second call must still say "no session" (and not resurrect it)
+        
         Assert.That(_sessions.GetUsername(token), Is.Null);
     }
 

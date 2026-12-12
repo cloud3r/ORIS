@@ -101,8 +101,6 @@ public class RouterTests
     [Test]
     public void TryGetHandler_MethodIsCaseSensitive()
     {
-        // WebServer upper-cases the HTTP method before the lookup,
-        // the router itself compares it exactly.
         _router.MapGet("/cards", NewHandler());
 
         bool found = _router.TryGetHandler("get", "/cards", out _);
@@ -212,7 +210,6 @@ public class RouterTests
     [Test]
     public void TryGetHandler_TrailingSlash_StillMatchesRoute()
     {
-        // Empty segments are ignored when comparing, so "/cards/" == "/cards".
         var registered = NewHandler();
         _router.MapGet("/cards", registered);
 

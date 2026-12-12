@@ -26,7 +26,7 @@ public class DbSet<T> where T : class, new()
     public DbSet(
         DbConnectionFactory connectionFactory,
         EntityMapper mapper,
-        QueryBuilder queryBuilder)
+        QueryBuilder queryBuilder)  
     {
         this.connectionFactory = connectionFactory;
         this.mapper = mapper;
@@ -332,63 +332,9 @@ public class DbSet<T> where T : class, new()
 
         return result[0];
     }
-    
-    public async Task<int> CountAsync()
-    {
-        LastQueryCount = 0;
-
-        try
-        {
-            string? filter = null;
-
-            var parameters = new List<NpgsqlParameter>();
-
-            if (whereExpression != null)
-            {
-                var translated = expressionTranslator.Translate(
-                    whereExpression
-                );
-
-                filter = translated.Sql;
-                parameters = translated.Parameters;
-            }
-
-            var filterNavigations =
-                expressionTranslator.RequiredNavigations.ToList();
-
-            string sql = filterNavigations.Count > 0
-                ? queryBuilder.BuildCount(
-                    metadata,
-                    filterNavigations,
-                    filter)
-                : queryBuilder.BuildCount(
-                    metadata,
-                    filter);
-
-            await using var connection =
-                await connectionFactory.CreateConnectionAsync();
-
-            await using var command =
-                new NpgsqlCommand(sql, connection);
-
-            command.Parameters.AddRange(parameters.ToArray());
-
-            object? result = await command.ExecuteScalarAsync();
-
-            return Convert.ToInt32(
-                result,
-                CultureInfo.InvariantCulture
-            );
-        }
-        finally
-        {
-            ResetQueryState();
-        }
-    }
-    
 
     public async Task<T?> FindAsync(object id)
-{
+    {
     ArgumentNullException.ThrowIfNull(id);
 
     var currentIncludedNavigations = includedNavigations.ToList();
@@ -965,8 +911,6 @@ public class DbSet<T> where T : class, new()
 
         return this;
     }
-    
-    
 
     public DbSet<T> OrderBy<TKey>(
         Expression<Func<T, TKey>> expression)

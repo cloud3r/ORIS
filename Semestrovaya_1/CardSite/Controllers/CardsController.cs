@@ -11,6 +11,9 @@ public class CardsController
     private readonly ICardService _cardService;
     private readonly IHtmlTemplateRenderer _templateRenderer;
     private readonly string _viewsPath;
+    private const int CostLimit = 9;
+    private const int PowerLimit = 55000;
+    private const int ComboPowerLimit = 10000;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -26,7 +29,7 @@ public class CardsController
         _templateRenderer = templateRenderer;
         _viewsPath = viewsPath;
     }
-public async Task GetCardsAsync(HttpListenerContext context)
+    public async Task GetCardsAsync(HttpListenerContext context)
 {
     var query = context.Request.QueryString;
 
@@ -162,6 +165,7 @@ public async Task GetCardsAsync(HttpListenerContext context)
             rarity = card.Rarity?.Code,
             set = card.Set?.Name,
             setCode = card.Set?.Code,
+            setId = card.Set?.Id,
             specialTraits = card.SpecialTraits
                 .Select(trait => trait.Name)
                 .ToList(),
@@ -182,10 +186,6 @@ public async Task GetCardsAsync(HttpListenerContext context)
         await SendJsonAsync(context, 200, result);
         
     }
-    
-    private const int CostLimit = 9;
-    private const int PowerLimit = 55000;
-    private const int ComboPowerLimit = 10000;
 
     private static int? GetRangeParameter(
         HttpListenerContext context,
