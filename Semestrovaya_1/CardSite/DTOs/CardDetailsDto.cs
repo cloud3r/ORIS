@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using CardSite.Models;
+﻿using CardSite.Models;
 
 namespace CardSite.DTOs;
 

@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using System.Text;
 using CardSite.Server;
-using CardSite.Services;
 using MiniTemplateEngine.Interfaces;
 using CardSite.Services.Interfaces;
 
@@ -90,6 +89,7 @@ public class AuthController
             context.Response.StatusCode = (int)HttpStatusCode.Redirect;
             context.Response.RedirectLocation = "/admin";
         }
+        
         finally
         {
             context.Response.Close();
