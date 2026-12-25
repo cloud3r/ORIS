@@ -1,4 +1,6 @@
-﻿public class CardSearchFilter
+﻿namespace CardSite.DTOs;
+
+public class CardSearchFilter
 {
     public string? Keyword { get; set; }
     public string? SetCode { get; set; }

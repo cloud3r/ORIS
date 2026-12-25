@@ -422,11 +422,30 @@ public class DbSet<T> where T : class, new()
             transaction))
         {
             AddEntityParameters(command, entity);
+            
+            string sqlWithValues = command.CommandText;
+
+            foreach (NpgsqlParameter parameter in command.Parameters)
+            {
+                string value;
+
+                if (parameter.Value == null || parameter.Value == DBNull.Value)
+                    value = "NULL";
+                else if (parameter.Value is string)
+                    value = "'" + parameter.Value + "'";
+                else
+                    value = parameter.Value.ToString();
+
+                sqlWithValues = sqlWithValues.Replace("@" + parameter.ParameterName, value);
+            }
+
+            Console.WriteLine(sqlWithValues);
 
             var id = await command.ExecuteScalarAsync();
 
             if (id == null || id == DBNull.Value)
             {
+                
                 throw new InvalidOperationException(
                     "Failed to insert entity.");
             }

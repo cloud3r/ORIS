@@ -184,7 +184,6 @@ public class CardsController
         };
         
         await SendJsonAsync(context, 200, result);
-        
     }
 
     private static int? GetRangeParameter(

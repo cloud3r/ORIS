@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: cardsitedb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cardsitedevpassword}
+    ports:
+      - "5555:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./DataBase/CardSiteDB.sql:/docker-entrypoint-initdb.d/01-CardSiteDB.sql:ro

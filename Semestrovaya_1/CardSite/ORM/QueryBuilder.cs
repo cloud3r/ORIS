@@ -34,9 +34,11 @@ public class QueryBuilder
         string parameters = string.Join(", ",
             properties.Select(p => $"@{p.Property.Name}"));
 
-        return $"INSERT INTO {QuoteIdentifier(metadata.TableName)} " +
-               $"({columns}) VALUES ({parameters}) " +
-               $"RETURNING {QuoteIdentifier(metadata.PrimaryKey.ColumnName)};";
+        string response = $"INSERT INTO {QuoteIdentifier(metadata.TableName)} " +
+                          $"({columns}) VALUES ({parameters}) " +
+                          $"RETURNING {QuoteIdentifier(metadata.PrimaryKey.ColumnName)};";
+        
+        return response;
     }
 
     public string BuildUpdate(EntityMetadata metadata)
