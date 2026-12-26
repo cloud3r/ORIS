@@ -131,7 +131,7 @@ public partial class MainPage
         {
             if (e.Value && _selectedCardIndexes.Count >= 5)
             {
-                check.IsChecked = false;
+                Dispatcher.Dispatch(() => check.IsChecked = false);
                 return;
             }
             if (e.Value) _selectedCardIndexes.Add(index);
