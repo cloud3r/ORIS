@@ -1,4 +1,10 @@
 <Solution>
-  <Project Path="SheriffOfNottingham/SheriffOfNottingham.csproj" />
-  <Project Path="SheriffServer/SheriffServer.csproj" />
+  <Folder Name="/SheriffOfNottingham.Shared/">
+    <File Path="SheriffOfNottingham.Shared/GameProtocol.cs" />
+    <File Path="SheriffOfNottingham.Shared/GameState.cs" />
+    <File Path="SheriffOfNottingham.Shared/GameTls.cs" />
+  </Folder>
+  <Project Path="SheriffOfNottingham.Client/SheriffOfNottingham.Client.csproj" />
+  <Project Path="SheriffOfNottingham.GameChecks/SheriffOfNottingham.GameChecks.csproj" />
+  <Project Path="SheriffOfNottingham.Server/SheriffOfNottingham.Server.csproj" />
 </Solution>
