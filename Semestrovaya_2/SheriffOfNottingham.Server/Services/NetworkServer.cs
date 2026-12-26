@@ -674,7 +674,7 @@ public class NetworkServer
         {
             var message = new NetworkMessage<GameResult>
             {
-                Type = MessageType.GameResult,
+                Type = MessageType.GameOver,
                 Data = new GameResult(_players.IndexOf(player), standings)
             };
             try

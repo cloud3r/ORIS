@@ -20,5 +20,5 @@ public enum MessageType
     InspectResult,
     GameState,
     Error,
-    GameResult
+    GameOver
 }
